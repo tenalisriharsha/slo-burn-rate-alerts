@@ -166,6 +166,8 @@ def set_error_rate_route():
         rate = float(payload["rate"])
     except (TypeError, ValueError):
         return jsonify(error="'rate' must be a number between 0 and 1"), 400
+    if not math.isfinite(rate):
+        return jsonify(error="'rate' must be a number between 0 and 1"), 400
     applied = set_error_rate(rate)
     return jsonify(error_rate=applied)
 
@@ -184,6 +186,8 @@ def set_slow_rate_route():
         rate = float(payload["rate"])
     except (TypeError, ValueError):
         return jsonify(error="'rate' must be a number between 0 and 1"), 400
+    if not math.isfinite(rate):
+        return jsonify(error="'rate' must be a number between 0 and 1"), 400
     applied = set_slow_rate(rate)
     return jsonify(slow_rate=applied)
 
@@ -201,6 +205,8 @@ def set_queue_depth_route():
     try:
         target = float(payload["target"])
     except (TypeError, ValueError):
+        return jsonify(error="'target' must be a number between 0 and 500"), 400
+    if not math.isfinite(target):
         return jsonify(error="'target' must be a number between 0 and 500"), 400
     applied = set_queue_depth_target(target)
     return jsonify(queue_depth_target=applied)
