@@ -125,6 +125,18 @@ def test_set_error_rate_does_not_mutate_state_on_invalid_input(client):
     assert app_module.get_error_rate() == 0.2
 
 
+@pytest.mark.parametrize("non_finite", [float("nan"), float("inf"), float("-inf")])
+def test_post_error_rate_with_non_finite_rate_is_a_400(client, non_finite):
+    """NaN/Infinity pass float() and bypass the comparison-based clamp
+    (min/max with NaN produces a NaN-dependent result rather than raising),
+    so they must be rejected explicitly like any other invalid 'rate'.
+    """
+    app_module.set_error_rate(0.2)
+    response = client.post("/error-rate", json={"rate": non_finite})
+    assert response.status_code == 400
+    assert app_module.get_error_rate() == 0.2
+
+
 def test_get_slow_rate_route_returns_current_rate(client):
     app_module.set_slow_rate(0.25)
     response = client.get("/slow-rate")
@@ -176,6 +188,14 @@ def test_post_slow_rate_with_no_body_is_a_400():
 def test_set_slow_rate_does_not_mutate_state_on_invalid_input(client):
     app_module.set_slow_rate(0.2)
     client.post("/slow-rate", json={"rate": "nope"})
+    assert app_module.get_slow_rate() == 0.2
+
+
+@pytest.mark.parametrize("non_finite", [float("nan"), float("inf"), float("-inf")])
+def test_post_slow_rate_with_non_finite_rate_is_a_400(client, non_finite):
+    app_module.set_slow_rate(0.2)
+    response = client.post("/slow-rate", json={"rate": non_finite})
+    assert response.status_code == 400
     assert app_module.get_slow_rate() == 0.2
 
 
@@ -242,6 +262,14 @@ def test_post_queue_depth_with_no_body_is_a_400():
 def test_set_queue_depth_does_not_mutate_state_on_invalid_input(client):
     app_module.set_queue_depth_target(30.0)
     client.post("/queue-depth", json={"target": "nope"})
+    assert app_module.get_queue_depth_target() == 30.0
+
+
+@pytest.mark.parametrize("non_finite", [float("nan"), float("inf"), float("-inf")])
+def test_post_queue_depth_with_non_finite_target_is_a_400(client, non_finite):
+    app_module.set_queue_depth_target(30.0)
+    response = client.post("/queue-depth", json={"target": non_finite})
+    assert response.status_code == 400
     assert app_module.get_queue_depth_target() == 30.0
 
 
